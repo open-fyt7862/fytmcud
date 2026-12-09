@@ -1,9 +1,8 @@
 # MCU-link boundary (init-selinux §4.5 "MCU link" and "Properties"), carried with the component so
-# the fragment cannot be assembled without it. Identical to the spec's lines except the data-file
-# rule, which also exempts init and vendor_init: AOSP grants both create/write/unlink on every
-# non-core file_type (init.te, vendor_init.te), so the spec's form fails to compile. The spec line
-# must be updated to match (handoff to the init-selinux.md owner).
-neverallow { domain -fyt_mcu -ueventd -vendor_init } fytmcu_device:chr_file { open read write ioctl };
+# the fragment cannot be assembled without it. The data-file rule exempts init and vendor_init
+# because AOSP grants both create/write/unlink on every non-core file_type (init.te,
+# vendor_init.te); init-selinux.md records that required base-policy exception.
+neverallow { domain -fyt_mcu } fytmcu_device:chr_file { open read write ioctl };
 neverallowxperm * fytmcu_device:chr_file ioctl ~{ 0x5401 0x5402 0x540b };
 neverallow { domain -librehu_app -hal_reversecam_default -servicemanager userdebug_or_eng(`-shell') } fyt_mcu:binder call;
 neverallow { domain -fyt_mcu -init -vendor_init } vendor_fytmcu_data_file:file { write append create unlink rename };

@@ -378,7 +378,7 @@ DATA_RULE_SPEC = "neverallow { domain -fyt_mcu } vendor_fytmcu_data_file:file { 
 DATA_RULE = ("neverallow { domain -fyt_mcu -init -vendor_init } vendor_fytmcu_data_file:file "
              "{ write append create unlink rename };")
 SPEC_NEVERALLOWS = [
-    ("neverallow { domain -fyt_mcu -ueventd -vendor_init } fytmcu_device:chr_file { open read write ioctl };", None),
+    ("neverallow { domain -fyt_mcu } fytmcu_device:chr_file { open read write ioctl };", None),
     ("neverallowxperm * fytmcu_device:chr_file ioctl ~{ 0x5401 0x5402 0x540b };", None),
     ("neverallow { domain -librehu_app -hal_reversecam_default -servicemanager userdebug_or_eng(`-shell') } "
      "fyt_mcu:binder call;", None),
@@ -439,9 +439,12 @@ class Sepolicy(unittest.TestCase):
         self.assertNotIn(DATA_RULE_SPEC, frag)
         self.assertEqual(len([l for l in frag.splitlines() if l.strip()]), len(SPEC_NEVERALLOWS))
 
-    def test_neverallow_exceptions_cover_init_and_vendor_init_writers(self):
+    def test_neverallow_exceptions_are_limited_to_aosp_writers(self):
         frag = self.vendor["fyt_mcu_neverallow.te"]
-        for t in ("fytmcu_device:chr_file {", "vendor_fytmcu_data_file:", "vendor_fytmcu_prop:"):
+        device = [l for l in frag.splitlines() if "fytmcu_device:chr_file {" in l][0]
+        self.assertEqual(device,
+                         "neverallow { domain -fyt_mcu } fytmcu_device:chr_file { open read write ioctl };")
+        for t in ("vendor_fytmcu_data_file:", "vendor_fytmcu_prop:"):
             line = [l for l in frag.splitlines() if t in l and l.startswith("neverallow ")][0]
             self.assertIn("-vendor_init", line, t)
         data = [l for l in frag.splitlines() if "vendor_fytmcu_data_file" in l][0]
