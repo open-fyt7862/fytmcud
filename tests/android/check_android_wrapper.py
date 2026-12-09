@@ -263,7 +263,7 @@ class RcFile(unittest.TestCase):
         self.assertEqual(args, ["vendor.fytmcud", "/vendor/bin/fytmcud"])
         self.assertIn("class early_hal", opts)
         self.assertIn("user system", opts)
-        self.assertIn("group system wakelock", opts)
+        self.assertIn("group system wakelock vendor_fyt_mcu", opts)
         self.assertIn("restart_period 1", opts)
         self.assertIn("interface aidl vendor.librehu.fytmcu.IFytMcu/default", opts)
         self.assertNotIn("critical", " ".join(opts).split())
