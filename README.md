@@ -18,6 +18,19 @@ protocol facts. This repository contains no FYT code, decompiler output or FYT b
 | `tests/host/` | Core host tests (ASan/UBSan/TSan) |
 | `tests/android/` | Wrapper host tests and the static validator. The validator's three spec cross-checks need the parent project's specs: set `FYTMCUD_SPECS_DIR`, or use this repo as the parent's `external/fytmcud` submodule; otherwise they are skipped |
 
+## Supported targets
+
+One `main` branch serves every target. `src/` is the same everywhere; each Android generation gets its own wrapper
+directory, chosen by that tree's build. The kernel only has to provide the MCU serial port.
+
+| Target | Android | Kernel | Wrapper | Status |
+|---|---|---|---|---|
+| FYT 6315, LineageOS 22.2 and later | 15+ | Unisoc 5.15 | `android/` (stable AIDL, `android.system.suspend`) | Host-tested; not built in AOSP or run on a unit yet |
+| FYT 6315, LineageOS 17.1 | 10 | FYT stock 4.14.133 | `android10/` (planned) | Not started: Android 10 has neither stable AIDL nor the suspend AIDL |
+| Host (Linux, macOS) | — | — | none (core only) | 83 core tests and 70 wrapper tests pass |
+
+A target is removed from this table when it is no longer built; its wrapper is deleted with it.
+
 ## Portable core
 
 Host-testable C++17 core of the native FYT 6315 MCU-link daemon specified in
