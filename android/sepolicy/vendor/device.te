@@ -1,0 +1,2 @@
+# /dev/ttyS2, the MCU UART (init-selinux §4.2). Only fyt_mcu opens it.
+type fytmcu_device, dev_type;

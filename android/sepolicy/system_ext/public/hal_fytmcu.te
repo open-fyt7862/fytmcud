@@ -1,0 +1,3 @@
+# fytmcud HAL attribute (init-selinux §4.1; librehu-fyt-profile §3). Platform-visible because the
+# client librehu_app is a coredomain. Declares hal_fytmcu, hal_fytmcu_client, hal_fytmcu_server.
+hal_attribute(fytmcu)

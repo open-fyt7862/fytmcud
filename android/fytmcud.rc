@@ -1,0 +1,23 @@
+# fytmcud: native FYT 6315 MCU-link daemon (librehu-fyt-profile §2, §5.6, §7; init-selinux §3.2, §3.3).
+# Default build (module `fytmcud`). Gate FM-WL1 has not passed, so this file has NO restart bridge:
+# no `onrestart` wake-lock write (it would be denied for vendor_init and leave an AVC per restart),
+# no BLOCK_SUSPEND, and the daemon is built without the bridge release. A fytmcud restart is
+# therefore not covered by a wake lock; the profile is bench-only. The bridge variant is
+# fytmcud-fmwl1.rc (module `fytmcud_fmwl1`); the service block below must stay identical to it
+# apart from the FM-WL1 lines (checked by the host validator).
+#
+# Started explicitly by the board .rc `on init`, right after `start vndservicemanager`
+# (`start vendor.fytmcud`); that line is owned by the board .rc, not by this file.
+# Not critical: a crash loop never reboots into recovery. restart_period 1 keeps the heartbeat gap short.
+# Bounded-wait rule (init-selinux §3.2, V-IN-02): no wait_for_prop, no exec, no unbounded wait.
+
+service vendor.fytmcud /vendor/bin/fytmcud
+    class early_hal
+    user system
+    group system wakelock vendor_fyt_mcu
+    restart_period 1
+    interface aidl vendor.librehu.fytmcu.IFytMcu/default
+
+on post-fs-data
+    mkdir /data/vendor/fytmcu 0770 system system
+    setprop vendor.fytmcu.data_ready 1

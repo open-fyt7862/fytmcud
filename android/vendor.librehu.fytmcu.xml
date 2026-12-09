@@ -1,0 +1,11 @@
+<!-- Device manifest fragment for fytmcud (librehu-fyt-profile §7.4, init-selinux §5).
+     Installed as /vendor/etc/vintf/manifest/vendor.librehu.fytmcu.xml by the fytmcud module.
+     The device framework compatibility matrix lists vendor.librehu.fytmcu optional="true"
+     (owned by the device tree, not by this module). -->
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>vendor.librehu.fytmcu</name>
+        <version>1</version>
+        <fqname>IFytMcu/default</fqname>
+    </hal>
+</manifest>

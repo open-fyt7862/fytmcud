@@ -1,0 +1,2 @@
+# /data/vendor/fytmcu: settings.json, owned by fyt_mcu (spec §7.4).
+type vendor_fytmcu_data_file, file_type, data_file_type;

@@ -1,0 +1,3 @@
+/dev/ttyS2                       u:object_r:fytmcu_device:s0
+/vendor/bin/fytmcud              u:object_r:fyt_mcu_exec:s0
+/data/vendor/fytmcu(/.*)?        u:object_r:vendor_fytmcu_data_file:s0

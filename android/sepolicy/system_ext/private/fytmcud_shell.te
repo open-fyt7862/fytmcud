@@ -1,0 +1,7 @@
+# `shell` may call IFytMcu.getPowerStatus on userdebug/eng only (librehu-fyt-profile §3). shell is a
+# coredomain, so its client rule lives in system_ext private (init-selinux §4.1). CallerAuth refuses
+# every other method and every callback for shell, and refuses shell entirely on a user build.
+# Needs this directory in SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS (integration item).
+userdebug_or_eng(`
+  hal_client_domain(shell, hal_fytmcu)
+')

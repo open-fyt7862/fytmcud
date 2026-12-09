@@ -1,0 +1,6 @@
+# IFytMcu client/server binder rules and service registration (init-selinux §4.1, vendor).
+hal_attribute_service(hal_fytmcu, hal_fytmcu_service)
+binder_call(hal_fytmcu_client, hal_fytmcu_server)
+# Callbacks (IFytMcuCallback, oneway) back to the clients. shell (userdebug getPowerStatus only)
+# never registers a callback, so it is not called back.
+binder_call(hal_fytmcu_server, { hal_fytmcu_client -shell })

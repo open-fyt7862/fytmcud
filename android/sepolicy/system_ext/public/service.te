@@ -1,0 +1,2 @@
+# vendor.librehu.fytmcu.IFytMcu/default (init-selinux §4.1). Registered with servicemanager.
+type hal_fytmcu_service, hal_service_type, service_manager_type;

@@ -1,0 +1,5 @@
+# vendor.fytmcu.* (validated, data_ready): diagnostics only; no decision reads them (spec §3).
+vendor_restricted_prop(vendor_fytmcu_prop)
+
+# fytmcud.rc `on post-fs-data`: setprop vendor.fytmcu.data_ready 1
+set_prop(vendor_init, vendor_fytmcu_prop)

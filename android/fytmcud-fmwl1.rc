@@ -1,0 +1,23 @@
+# fytmcud with the FM-WL1 restart bridge (librehu-fyt-profile §5.6; init-selinux §3.3 "Restart floor").
+# Installed only by module `fytmcud_fmwl1`, which is built with FYTMCUD_RESTART_BRIDGE_RELEASE=1 and
+# overrides `fytmcud`, so an image never carries both .rc files or both binaries. Select it only
+# together with sepolicy/fm-wl1/ in BOARD_VENDOR_SEPOLICY_DIRS and CONFIG_PM_WAKELOCKS=y, and only
+# after gate FM-WL1 has passed on the pinned Android 15 tree.
+#
+# Take: init (vendor_init subcontext) writes `fytmcud_restart` to /sys/power/wake_lock when the
+# service restarts; release: the restarted daemon writes it to /sys/power/wake_unlock once it owns
+# `fytmcud_acc` again. BLOCK_SUSPEND is the capability the kernel requires for that release.
+# Identical to fytmcud.rc apart from the `capabilities` and `onrestart` lines (host validator).
+
+service vendor.fytmcud /vendor/bin/fytmcud
+    class early_hal
+    user system
+    group system wakelock vendor_fyt_mcu
+    restart_period 1
+    interface aidl vendor.librehu.fytmcu.IFytMcu/default
+    capabilities BLOCK_SUSPEND
+    onrestart write /sys/power/wake_lock fytmcud_restart
+
+on post-fs-data
+    mkdir /data/vendor/fytmcu 0770 system system
+    setprop vendor.fytmcu.data_ready 1

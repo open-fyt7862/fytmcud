@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Portable fytmcud core (README.md). Built for the vendor partition (the fytmcud daemon in
+// android/Android.bp links it) and for the host (tests). The host CMake build in CMakeLists.txt and
+// tests/host/run_tests.sh compile the same six sources with the same warning set.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_library_static {
+    name: "fytmcud_core",
+    vendor_available: true,
+    host_supported: true,
+    cpp_std: "c++17",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wshadow",
+        "-Wconversion",
+        "-Wno-sign-conversion",
+    ],
+    srcs: [
+        "src/Config.cpp",
+        "src/Encoder.cpp",
+        "src/Fyt6315Protocol.cpp",
+        "src/Heartbeat.cpp",
+        "src/PowerMachine.cpp",
+        "src/SettingsQueue.cpp",
+    ],
+    export_include_dirs: ["src"],
+}

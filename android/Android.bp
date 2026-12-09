@@ -1,0 +1,130 @@
+// fytmcud Android/vendor wrapper (librehu-fyt-profile §7, §8; init-selinux §3.3, §5).
+//
+// Depends on `fytmcud_core`, declared in ../Android.bp (cc_library_static of ../src/*.cpp,
+// export_include_dirs ["src"], vendor_available + host_supported): Soong does not accept source
+// paths outside a module's directory.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+aidl_interface {
+    name: "vendor.librehu.fytmcu",
+    owner: "librehu",
+    vendor_available: true,
+    stability: "vintf",
+    local_include_dir: "aidl",
+    srcs: ["aidl/vendor/librehu/fytmcu/*.aidl"],
+    backend: {
+        cpp: {
+            enabled: false,
+        },
+        java: {
+            // LibreHU-service (system_ext priv-app) is the Java client.
+            enabled: true,
+            platform_apis: true,
+        },
+        ndk: {
+            enabled: true,
+        },
+        rust: {
+            enabled: false,
+        },
+    },
+    frozen: true,
+    versions_with_info: [
+        {
+            version: "1",
+            imports: [],
+        },
+    ],
+}
+
+cc_defaults {
+    name: "fytmcud_android_defaults",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wshadow",
+        "-Wconversion",
+        "-Wno-sign-conversion",
+    ],
+    cpp_std: "c++17",
+    local_include_dirs: ["src"],
+}
+
+// Portable wrapper logic: also built for the host tests.
+cc_library_static {
+    name: "fytmcud_android_portable",
+    defaults: ["fytmcud_android_defaults"],
+    vendor_available: true,
+    host_supported: true,
+    srcs: [
+        "src/Adapters.cpp",
+        "src/CallerAuth.cpp",
+        "src/ClientRegistry.cpp",
+        "src/ControlLoop.cpp",
+        "src/Daemon.cpp",
+        "src/EventLog.cpp",
+        "src/LinkManager.cpp",
+        "src/SerialPort.cpp",
+        "src/ServiceCore.cpp",
+        "src/SuspendWakeLock.cpp",
+        "src/WakeFd.cpp",
+    ],
+    export_include_dirs: ["src"],
+    whole_static_libs: ["fytmcud_core"],
+}
+
+prebuilt_etc {
+    name: "fytmcu-fyt-6315.json",
+    vendor: true,
+    src: "etc/fyt-6315.json",
+    filename: "fyt-6315.json",
+    sub_dir: "fytmcu",
+}
+
+// The daemon, shared by the two selectable variants below. Only src/android/main.cpp reads
+// FYTMCUD_RESTART_BRIDGE_RELEASE; the portable library never sees it.
+cc_defaults {
+    name: "fytmcud_daemon_defaults",
+    defaults: ["fytmcud_android_defaults"],
+    vendor: true,
+    vintf_fragments: ["vendor.librehu.fytmcu.xml"],
+    srcs: [
+        "src/android/AndroidAdapters.cpp",
+        "src/android/FytMcuService.cpp",
+        "src/android/main.cpp",
+    ],
+    static_libs: ["fytmcud_android_portable"],
+    shared_libs: [
+        "android.system.suspend-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+        "vendor.librehu.fytmcu-V1-ndk",
+    ],
+    required: ["fytmcu-fyt-6315.json"],
+}
+
+// Default (bench-only) build: no restart bridge take, no release, no BLOCK_SUSPEND.
+cc_binary {
+    name: "fytmcud",
+    defaults: ["fytmcud_daemon_defaults"],
+    cflags: ["-DFYTMCUD_RESTART_BRIDGE_RELEASE=0"],
+    init_rc: ["fytmcud.rc"],
+}
+
+// Gate FM-WL1 build: put `fytmcud_fmwl1` in PRODUCT_PACKAGES instead of `fytmcud`, together with
+// sepolicy/fm-wl1/ in BOARD_VENDOR_SEPOLICY_DIRS. Same installed binary name; `overrides` removes
+// `fytmcud` from any image that lists both, so the two .rc files (which both define
+// vendor.fytmcud) and the two binaries are never installed together.
+cc_binary {
+    name: "fytmcud_fmwl1",
+    defaults: ["fytmcud_daemon_defaults"],
+    stem: "fytmcud",
+    cflags: ["-DFYTMCUD_RESTART_BRIDGE_RELEASE=1"],
+    init_rc: ["fytmcud-fmwl1.rc"],
+    overrides: ["fytmcud"],
+}

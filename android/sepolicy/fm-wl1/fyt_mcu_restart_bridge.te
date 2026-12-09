@@ -1,0 +1,15 @@
+# Gate FM-WL1 (librehu-fyt-profile §5.6, init-selinux §3.3 "Restart floor"). NOT part of the default
+# build. Add this directory to BOARD_VENDOR_SEPOLICY_DIRS together with module `fytmcud_fmwl1`
+# (fytmcud-fmwl1.rc: onrestart take + `capabilities BLOCK_SUSPEND`; binary built with
+# -DFYTMCUD_RESTART_BRIDGE_RELEASE=1) instead of `fytmcud`, only after FM-WL1 has shown on the
+# pinned Android 15 tree that the bridge works and that autosuspend cannot start before fytmcud
+# owns fytmcud_acc. The default `fytmcud` has no onrestart write, so it needs none of this.
+#
+# Take: fytmcud-fmwl1.rc's `onrestart write /sys/power/wake_lock fytmcud_restart` runs in the
+# vendor_init subcontext, and the kernel requires CAP_BLOCK_SUSPEND for a wake_lock write.
+allow vendor_init sysfs_wake_lock:file w_file_perms;
+allow vendor_init self:global_capability2_class_set block_suspend;
+
+# Release of the `fytmcud_restart` bridge, by fyt_mcu once it owns fytmcud_acc again.
+allow fyt_mcu sysfs_wake_lock:file w_file_perms;
+allow fyt_mcu self:global_capability2_class_set block_suspend;
